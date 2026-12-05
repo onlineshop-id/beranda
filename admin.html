@@ -113,17 +113,6 @@
   .swatch-pair{display:flex;border-radius:6px;overflow:hidden;border:1px solid #ddd;width:36px;height:22px;flex-shrink:0}
   .swatch-pair div{flex:1}
 
-  .tier-editor{border:1.5px solid var(--border);background:#FAFAFC;border-radius:14px;padding:14px;margin:14px 0 16px}
-  .tier-editor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .tier-help{font-size:11px;color:#6B7280;line-height:1.5;margin-top:4px}
-  .tier-row{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px}
-  .tier-row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;font-weight:800}
-  .tier-fields{display:grid;grid-template-columns:1.1fr .8fr 1.5fr;gap:9px}
-  .tier-fields label{display:block;font-size:11px;font-weight:800;color:#4B5563;margin-bottom:4px}
-  .tier-fields input,.tier-fields textarea{width:100%;padding:9px 10px;border:1.5px solid #D1D5DB;border-radius:9px;font-family:inherit;font-size:12px;font-weight:600;min-width:0}
-  .tier-fields textarea{resize:vertical;min-height:38px}
-  @media(max-width:600px){.tier-fields{grid-template-columns:1fr 1fr}.tier-fields .tier-desc-field{grid-column:1/-1}}
-
   .toast{
     position:fixed;bottom:20px;right:20px;background:var(--dark);color:#fff;
     padding:12px 20px;border-radius:12px;font-weight:800;font-size:13px;z-index:300;
@@ -132,32 +121,11 @@
   .toast.show{transform:translateY(0)}
 
   @media(max-width:768px){
-    /* Mobile: sidebar benar-benar menjadi drawer di luar layar saat ditutup. */
-    .sidebar{
-      position:fixed;z-index:120;left:0;top:0;bottom:0;
-      height:100vh;height:100dvh;width:min(300px,86vw);max-width:86vw;
-      box-shadow:8px 0 25px rgba(0,0,0,.35);
-      transform:translateX(0);transition:transform .28s ease;
-      overflow-y:auto;overscroll-behavior:contain;
-    }
-    .sidebar.collapsed{
-      left:0;width:min(300px,86vw);max-width:86vw;
-      transform:translateX(-105%);visibility:hidden;
-    }
-    .sb-head{align-items:flex-start;}
-    .sb-close-btn{
-      display:flex !important;align-items:center;justify-content:center;
-      width:36px;height:36px;min-width:36px;background:rgba(255,255,255,.2);
-      color:#fff;border:1px solid rgba(255,255,255,.25);font-size:18px;
-      position:relative;z-index:2;
-    }
-    .sb-backdrop{z-index:110;}
-    .topbar{padding:12px 14px;}
-    .content{padding:14px;}
-    body.sidebar-open{overflow:hidden;}
-  }
-  @media(min-width:769px){
-    .sidebar{transform:none;visibility:visible;}
+    .sidebar{position:fixed;z-index:120;left:0;top:0;bottom:0;height:100dvh;width:260px;box-shadow:8px 0 25px rgba(0,0,0,.35)}
+    .sidebar.collapsed{left:-280px;width:260px}
+    .sb-close-btn{display:flex}
+    .topbar{padding:12px 14px}
+    .content{padding:14px}
   }
 </style>
 </head>
@@ -255,7 +223,7 @@
             <input type="text" id="prodDate" placeholder="14 Nov 2026">
           </div>
           <div class="form-group">
-            <label>Harga Katalog (otomatis dari CAT termurah)</label>
+            <label>Harga Jual (Rp) *</label>
             <input type="number" id="prodPrice" placeholder="1250000">
           </div>
           <div class="form-group">
@@ -288,19 +256,10 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Deskripsi Produk / Konser</label>
+          <label>Deskripsi Produk</label>
           <textarea id="prodDesc" rows="2" placeholder="Deskripsi singkat acara atau benefit tiket..."></textarea>
         </div>
-
-        <div class="tier-editor">
-          <div class="tier-editor-head">
-            <div><b>🎟️ Kategori Tiket / CAT</b><div class="tier-help">Atur nama kategori, harga, dan deskripsi yang muncul di popup pembelian. Bisa tambah, edit, hapus, dan ubah urutan kategori.</div></div>
-            <button type="button" class="btn btn-dark btn-sm" onclick="addTicketTier()">＋ Tambah CAT</button>
-          </div>
-          <div id="ticketTierEditor"></div>
-          <div class="tier-help" style="margin-top:8px">Stok tiket masih mengikuti kolom “Stok Tersedia” pada produk/konser ini (stok bersama untuk semua CAT).</div>
-        </div>
-        <button class="btn btn-primary" onclick="saveProduct()">💾 Simpan Produk & Kategori Tiket</button>
+        <button class="btn btn-primary" onclick="saveProduct()">💾 Simpan Produk</button>
       </div>
 
       <div class="card">
@@ -697,18 +656,18 @@ function toggleSidebar(forceOpen){
   const sbEl = document.getElementById('sidebar');
   const bdEl = document.getElementById('sbBackdrop');
   const isMobile = window.innerWidth <= 768;
-  const currentlyOpen = !sbEl.classList.contains('collapsed');
-  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !currentlyOpen;
 
-  sbEl.classList.toggle('collapsed', !shouldOpen);
+  if(typeof forceOpen === 'boolean'){
+    sbEl.classList.toggle('collapsed', !forceOpen);
+  } else {
+    sbEl.classList.toggle('collapsed');
+  }
+
   const isOpen = !sbEl.classList.contains('collapsed');
-
   if(isMobile){
     bdEl.classList.toggle('show', isOpen);
-    document.body.classList.toggle('sidebar-open', isOpen);
   } else {
     bdEl.classList.remove('show');
-    document.body.classList.remove('sidebar-open');
   }
 }
 
@@ -723,29 +682,10 @@ function switchPanel(panelId, btn){
   }
 }
 
-// Form kategori default saat halaman admin dibuka
-renderTicketTierEditor([{name:'Regular Ticket', price:0, desc:'Tiket masuk reguler'}]);
-
 // Otomatis sembunyikan sidebar saat dibuka di HP agar tidak menutupi form pengisian
 if(window.innerWidth <= 768){
   document.getElementById('sidebar').classList.add('collapsed');
-  document.getElementById('sbBackdrop').classList.remove('show');
-  document.body.classList.remove('sidebar-open');
 }
-
-// Jaga status drawer saat orientasi layar berubah.
-window.addEventListener('resize', () => {
-  const sidebar = document.getElementById('sidebar');
-  const backdrop = document.getElementById('sbBackdrop');
-  if(window.innerWidth > 768){
-    backdrop.classList.remove('show');
-    document.body.classList.remove('sidebar-open');
-    sidebar.style.visibility = '';
-  } else if(sidebar.classList.contains('collapsed')){
-    backdrop.classList.remove('show');
-    document.body.classList.remove('sidebar-open');
-  }
-});
 
 async function initAdminData(){
   await Promise.all([
@@ -814,65 +754,6 @@ async function loadAdminProducts(){
   `).join('');
 }
 
-function escapeTierHtml(value){
-  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-
-function renderTicketTierEditor(tiers){
-  const box = document.getElementById('ticketTierEditor');
-  const safeTiers = Array.isArray(tiers) && tiers.length ? tiers : [{name:'CAT 1 - Regular', price:Number(document.getElementById('prodPrice').value || 0), desc:'Tiket masuk reguler'}];
-  box.innerHTML = safeTiers.map((tier, index) => `
-    <div class="tier-row" data-tier-row>
-      <div class="tier-row-head"><span>KATEGORI ${index + 1}</span><button type="button" class="btn btn-danger btn-sm" onclick="removeTicketTier(this)">Hapus CAT</button></div>
-      <div class="tier-fields">
-        <div><label>Nama / Judul CAT *</label><input data-tier-name maxlength="100" value="${escapeTierHtml(tier.name || '')}" placeholder="Contoh: CAT 3 - Tribune"></div>
-        <div><label>Harga (Rp) *</label><input data-tier-price type="number" min="0" step="1" value="${Number(tier.price || 0)}" placeholder="850000"></div>
-        <div class="tier-desc-field"><label>Deskripsi / Benefit</label><textarea data-tier-desc maxlength="300" placeholder="Contoh: View dari jauh, tetap seru bareng ARMY">${escapeTierHtml(tier.desc || '')}</textarea></div>
-      </div>
-      <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px">
-        <button type="button" class="btn btn-outline btn-sm" onclick="moveTicketTier(this,-1)" title="Naikkan">↑</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="moveTicketTier(this,1)" title="Turunkan">↓</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function collectTicketTiers(){
-  return [...document.querySelectorAll('#ticketTierEditor [data-tier-row]')].map(row => ({
-    name: row.querySelector('[data-tier-name]').value.trim(),
-    price: Number(row.querySelector('[data-tier-price]').value || 0),
-    desc: row.querySelector('[data-tier-desc]').value.trim()
-  }));
-}
-
-function addTicketTier(){
-  const tiers = collectTicketTiers();
-  tiers.push({name:'',price:0,desc:''});
-  renderTicketTierEditor(tiers);
-}
-
-function removeTicketTier(button){
-  const rows = [...document.querySelectorAll('#ticketTierEditor [data-tier-row]')];
-  if(rows.length <= 1){showToast('⚠️ Minimal harus ada 1 kategori tiket.');return;}
-  button.closest('[data-tier-row]').remove();
-  renumberTicketTiers();
-}
-
-function moveTicketTier(button, direction){
-  const row = button.closest('[data-tier-row]');
-  const sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
-  if(!sibling) return;
-  if(direction < 0) row.parentNode.insertBefore(row, sibling);
-  else row.parentNode.insertBefore(sibling, row);
-  renumberTicketTiers();
-}
-
-function renumberTicketTiers(){
-  document.querySelectorAll('#ticketTierEditor [data-tier-row]').forEach((row,index)=>{
-    row.querySelector('.tier-row-head span').textContent = `KATEGORI ${index+1}`;
-  });
-}
-
 function editProduct(p){
   document.getElementById('prodFormTitle').textContent = '✏️ Edit Produk: ' + p.name;
   document.getElementById('prodId').value = p.id;
@@ -888,7 +769,6 @@ function editProduct(p){
   document.getElementById('prodActive').value = String(p.is_active);
   document.getElementById('prodImageUrl').value = p.image_url || '';
   document.getElementById('prodDesc').value = p.description || '';
-  renderTicketTierEditor(Array.isArray(p.ticket_tiers) && p.ticket_tiers.length ? p.ticket_tiers : [{name:'Regular Ticket', price:p.price, desc:'Tiket masuk reguler'}]);
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -907,7 +787,6 @@ function resetProductForm(){
   document.getElementById('prodActive').value = 'true';
   document.getElementById('prodImageUrl').value = '';
   document.getElementById('prodDesc').value = '';
-  renderTicketTierEditor([{name:'Regular Ticket', price:0, desc:'Tiket masuk reguler'}]);
 }
 
 async function saveProduct(){
@@ -924,38 +803,23 @@ async function saveProduct(){
     tag: document.getElementById('prodTag').value.trim() || 'OFFICIAL',
     is_active: document.getElementById('prodActive').value === 'true',
     image_url: document.getElementById('prodImageUrl').value,
-    description: document.getElementById('prodDesc').value.trim(),
-    ticket_tiers: collectTicketTiers()
+    description: document.getElementById('prodDesc').value.trim()
   };
 
-  if(!payload.name){
-    showToast('⚠️ Nama produk / konser wajib diisi!');
+  if(!payload.name || payload.price <= 0){
+    showToast('⚠️ Nama produk dan harga jual wajib diisi!');
     return;
   }
 
-  if(!payload.ticket_tiers.length || payload.ticket_tiers.some(t => !t.name || !Number.isFinite(t.price) || t.price <= 0)){
-    showToast('⚠️ Isi nama dan harga untuk setiap CAT.');
-    return;
+  if(id){
+    await sb.from('products').update(payload).eq('id', id);
+    showToast('✅ Produk berhasil diperbarui!');
+  } else {
+    await sb.from('products').insert([payload]);
+    showToast('✅ Produk baru berhasil ditambahkan!');
   }
-  // Harga pada kartu katalog mengikuti CAT dengan harga paling murah.
-  payload.price = Math.min(...payload.ticket_tiers.map(t => t.price));
-  document.getElementById('prodPrice').value = payload.price;
-
-  const result = id
-    ? await sb.from('products').update(payload).eq('id', id)
-    : await sb.from('products').insert([payload]);
-  if(result.error){
-    console.error('Gagal menyimpan produk/kategori:', result.error);
-    if(/ticket_tiers/i.test(result.error.message || '')){
-      showToast('❌ Kolom ticket_tiers belum tersedia. Jalankan SQL yang disertakan.');
-    } else {
-      showToast('❌ Gagal menyimpan: ' + result.error.message);
-    }
-    return;
-  }
-  showToast(id ? '✅ Produk & kategori tiket diperbarui!' : '✅ Produk & kategori tiket ditambahkan!');
   resetProductForm();
-  await loadAdminProducts();
+  loadAdminProducts();
 }
 
 async function toggleProductActive(id, newState){
